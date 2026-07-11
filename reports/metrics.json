@@ -1,0 +1,21 @@
+{
+  "xgboost_calibrated":{
+    "log_loss":0.6606262279,
+    "brier":0.2328638952,
+    "accuracy":0.6079027356,
+    "auc":0.6555724725
+  },
+  "logistic_regression":{
+    "log_loss":0.6752305241,
+    "brier":0.241178556,
+    "accuracy":0.5848024316
+  },
+  "naive_baseline_accuracy":0.5568389058,
+  "vegas_odds":{
+    "n":1412,
+    "log_loss":0.5829851273,
+    "brier":0.1991351381,
+    "accuracy":0.6940509915
+  },
+  "symmetry_max_deviation":0.2601547539
+}

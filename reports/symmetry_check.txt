@@ -1,0 +1,2 @@
+max |P_red_original + P_red_flipped - 1| = 0.26015
+mean |P_red_original + P_red_flipped - 1| = 0.05614

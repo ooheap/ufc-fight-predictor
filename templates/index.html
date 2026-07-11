@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UFC Fight Predictor</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0e0f13;
+    --panel: #17181f;
+    --border: #2a2c36;
+    --text: #eceef2;
+    --muted: #8b8fa3;
+    --red: #d92b2b;
+    --blue: #2b6fd9;
+    --accent: #eab308;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(1200px 600px at 50% -10%, #1c1f2b 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1.25rem;
+  }
+  h1 {
+    font-size: 1.6rem;
+    letter-spacing: 0.02em;
+    margin: 0 0 0.25rem;
+  }
+  .subtitle {
+    color: var(--muted);
+    margin: 0 0 2.5rem;
+    font-size: 0.9rem;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 720px;
+  }
+  .picker-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    align-items: end;
+  }
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .field label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .field.red label { color: var(--red); }
+  .field.blue label { color: var(--blue); }
+  input[type="text"] {
+    background: #0e0f13;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7rem 0.8rem;
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  .field.red input:focus { border-color: var(--red); }
+  .field.blue input:focus { border-color: var(--blue); }
+  .vs {
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding-bottom: 0.85rem;
+  }
+  button#predict-btn {
+    margin-top: 1.5rem;
+    width: 100%;
+    padding: 0.85rem;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #17181f;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.05s;
+  }
+  button#predict-btn:hover { filter: brightness(1.08); }
+  button#predict-btn:active { transform: scale(0.99); }
+  button#predict-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  #result { margin-top: 2rem; display: none; }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.6rem 0;
+  }
+  .bar-name {
+    width: 38%;
+    text-align: right;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bar-track {
+    flex: 1;
+    background: #0e0f13;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    height: 34px;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 0.6rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: white;
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bar-fill.red { background: linear-gradient(90deg, #7a1414, var(--red)); }
+  .bar-fill.blue { background: linear-gradient(90deg, #123a7a, var(--blue)); justify-content: flex-start; padding-left: 0.6rem; padding-right: 0; }
+
+  #error {
+    margin-top: 1.25rem;
+    display: none;
+    background: #2a1414;
+    border: 1px solid #5a2323;
+    color: #f3a3a3;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    font-size: 0.88rem;
+  }
+  .hint {
+    margin-top: 1.5rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <h1>UFC Fight Predictor</h1>
+  <p class="subtitle">Pick two fighters. Model uses their most recent stats, averaged over both corner orderings.</p>
+
+  <div class="card">
+    <div class="picker-row">
+      <div class="field red">
+        <label for="fighter-a">Fighter A</label>
+        <input type="text" id="fighter-a" list="fighter-list" placeholder="Start typing a name..." autocomplete="off">
+      </div>
+      <div class="vs">VS</div>
+      <div class="field blue">
+        <label for="fighter-b">Fighter B</label>
+        <input type="text" id="fighter-b" list="fighter-list" placeholder="Start typing a name..." autocomplete="off">
+      </div>
+    </div>
+
+    <datalist id="fighter-list">
+      {% for f in fighters %}
+      <option value="{{ f }}">
+      {% endfor %}
+    </datalist>
+
+    <button id="predict-btn">Predict</button>
+
+    <div id="error"></div>
+
+    <div id="result">
+      <div class="bar-row">
+        <div class="bar-name" id="name-a"></div>
+        <div class="bar-track"><div class="bar-fill red" id="fill-a"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-name" id="name-b"></div>
+        <div class="bar-track"><div class="bar-fill blue" id="fill-b"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint">{{ fighters|length }} fighters available &middot; predictions are model estimates, not betting advice</p>
+
+<script>
+const btn = document.getElementById('predict-btn');
+const errorBox = document.getElementById('error');
+const resultBox = document.getElementById('result');
+
+async function predict() {
+  const fighterA = document.getElementById('fighter-a').value.trim();
+  const fighterB = document.getElementById('fighter-b').value.trim();
+
+  errorBox.style.display = 'none';
+  resultBox.style.display = 'none';
+
+  if (!fighterA || !fighterB) {
+    errorBox.textContent = 'Pick two fighters first.';
+    errorBox.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Predicting...';
+
+  try {
+    const params = new URLSearchParams({ fighter_a: fighterA, fighter_b: fighterB });
+    const res = await fetch('/api/predict?' + params.toString());
+    const data = await res.json();
+
+    if (!res.ok) {
+      errorBox.textContent = data.error || 'Something went wrong.';
+      errorBox.style.display = 'block';
+      return;
+    }
+
+    document.getElementById('name-a').textContent = data.fighter_a;
+    document.getElementById('name-b').textContent = data.fighter_b;
+
+    const fillA = document.getElementById('fill-a');
+    const fillB = document.getElementById('fill-b');
+    fillA.style.width = '0%';
+    fillB.style.width = '0%';
+    fillA.textContent = '';
+    fillB.textContent = '';
+
+    resultBox.style.display = 'block';
+
+    requestAnimationFrame(() => {
+      fillA.style.width = data.prob_a + '%';
+      fillB.style.width = data.prob_b + '%';
+      fillA.textContent = data.prob_a + '%';
+      fillB.textContent = data.prob_b + '%';
+    });
+  } catch (e) {
+    errorBox.textContent = 'Request failed: ' + e;
+    errorBox.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Predict';
+  }
+}
+
+btn.addEventListener('click', predict);
+[document.getElementById('fighter-a'), document.getElementById('fighter-b')].forEach(el => {
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter') predict(); });
+});
+</script>
+</body>
+</html>
