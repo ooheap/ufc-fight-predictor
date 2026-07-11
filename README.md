@@ -44,6 +44,14 @@ python src/predict.py "Israel Adesanya" "Sean Strickland"
 # Israel Adesanya: 61.6%  |  Sean Strickland: 38.4%
 ```
 
+Or use the web UI to pick two fighters from a dropdown and see a live
+side-by-side probability bar:
+
+```
+python app.py
+# open http://127.0.0.1:5000
+```
+
 ## Design notes
 
 - **No corner bias**: every fight is duplicated with corners swapped (diffs
