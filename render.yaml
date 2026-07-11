@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: ufc-fight-predictor
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: FLASK_DEBUG
+        value: "0"

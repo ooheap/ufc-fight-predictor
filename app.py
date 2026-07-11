@@ -1,10 +1,11 @@
-"""Local web UI: pick two fighters, get a calibrated win-probability split.
+"""Web UI: pick two fighters, get a calibrated win-probability split.
 
     python app.py
     -> http://127.0.0.1:5000
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -57,4 +58,6 @@ def api_predict():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    debug = os.environ.get("FLASK_DEBUG", "1") == "1"
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=debug)
